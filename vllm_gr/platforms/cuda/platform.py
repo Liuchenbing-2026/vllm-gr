@@ -19,6 +19,7 @@ from ..interface import GRPlatform
 if TYPE_CHECKING:
     from vllm.config import VllmConfig
 
+    from vllm_gr.ops.contracts import GROpsBundle
     from vllm_gr.v1.worker.prefill_graph_common import BasePrefillGraphRunner
 
 logger = init_logger(__name__)
@@ -95,6 +96,12 @@ class CudaGRPlatform(GRPlatform, CudaPlatform):
         report = check_vllm_runtime()
         report["platform"] = "cuda"
         return report
+
+    def get_ops_bundle(self) -> GROpsBundle:
+        """Return the lazy CUDA operator bundle."""
+        from vllm_gr.ops.cuda.bundle import CudaOpsBundle
+
+        return CudaOpsBundle()
 
     def get_v1_prefill_graph_runner_cls(self) -> type[BasePrefillGraphRunner]:
         from vllm_gr.v1.worker.cuda.v1.gpu_prefill_graph_runner import (
