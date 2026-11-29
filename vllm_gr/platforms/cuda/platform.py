@@ -13,6 +13,7 @@ from .. import cuda_platform_plugin
 from ..interface import BeamAttentionExecution, GRPlatform
 
 if TYPE_CHECKING:
+    from vllm_gr.ops.contracts import GROpsBundle
     from vllm_gr.v1.worker.prefill_graph_common import BasePrefillGraphRunner
 
 
@@ -62,6 +63,12 @@ class CudaGRPlatform(GRPlatform, CudaPlatform):
             BeamAttentionExecution,
             import_module("vllm_gr.v1.attention.backends.beam_attn_gpu"),
         )
+
+    def get_ops_bundle(self) -> GROpsBundle:
+        """Return the lazy CUDA operator bundle."""
+        from vllm_gr.ops.cuda.bundle import CudaOpsBundle
+
+        return CudaOpsBundle()
 
     def get_prefill_graph_runner_class(self) -> type[BasePrefillGraphRunner]:
         from vllm_gr.v1.worker.cuda.v1.gpu_prefill_graph_runner import (

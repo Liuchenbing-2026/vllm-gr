@@ -13,6 +13,7 @@ from vllm_ascend.platform import NPUPlatform
 from ..interface import BeamAttentionExecution, GRPlatform
 
 if TYPE_CHECKING:
+    from vllm_gr.ops.contracts import GROpsBundle
     from vllm_gr.v1.worker.prefill_graph_common import BasePrefillGraphRunner
 
 
@@ -110,6 +111,12 @@ class AscendGRPlatform(GRPlatform, NPUPlatform):
         if mode == "xllm":
             path += "_xllm"
         return cast(BeamAttentionExecution, import_module(path))
+
+    def get_ops_bundle(self) -> GROpsBundle:
+        """Return the lazy Ascend NPU operator bundle."""
+        from vllm_gr.ops.npu.bundle import NpuOpsBundle
+
+        return NpuOpsBundle()
 
     def get_prefill_graph_runner_class(self) -> type[BasePrefillGraphRunner]:
         from vllm_gr.v1.worker.npu.npu_prefill_graph_runner import NPUPrefillGraphRunner
