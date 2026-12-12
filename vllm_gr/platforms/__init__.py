@@ -17,12 +17,8 @@ from inspect import signature
 from threading import RLock
 from typing import TYPE_CHECKING, Any
 
-from vllm_gr.ops.contracts import (
-    GROpsBundle as GROpsBundle,
-)
-from vllm_gr.ops.contracts import (
-    OpsBundleProvider as OpsBundleProvider,
-)
+from vllm_gr.ops.contracts import GROpsBundle as GROpsBundle
+from vllm_gr.ops.contracts import OpsBundleProvider as OpsBundleProvider
 from vllm_gr.ops.contracts import (
     OpsProbeReport,
 )

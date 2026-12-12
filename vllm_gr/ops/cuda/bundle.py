@@ -125,7 +125,9 @@ class CudaBeamStepOps:
         return beam_search_rec_final_select_cuda(*args, **kwargs)
 
     def beam_search_rec_final_select_out(self, *args: Any, **kwargs: Any) -> Any:
-        from vllm_gr.ops.cuda.beam_selection import beam_search_rec_final_select_cuda_out
+        from vllm_gr.ops.cuda.beam_selection import (
+            beam_search_rec_final_select_cuda_out,
+        )
 
         return beam_search_rec_final_select_cuda_out(*args, **kwargs)
 

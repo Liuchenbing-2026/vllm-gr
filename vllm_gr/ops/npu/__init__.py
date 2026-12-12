@@ -19,10 +19,12 @@ if TYPE_CHECKING:
         beam_search_group,
         beam_search_rec_final_select,
         cache_unshared_kv,
+    )
+    from vllm_gr.ops.npu.beam_ops import is_available as beam_ops_npu_available
+    from vllm_gr.ops.npu.beam_ops import (
         select_unshared_kv,
         x_attention,
     )
-    from vllm_gr.ops.npu.beam_ops import is_available as beam_ops_npu_available
     from vllm_gr.ops.npu.rec_constrained_topk import (
         is_available as rec_constrained_topk_npu_available,
     )
