@@ -34,7 +34,7 @@ and whether the default baseline was used.
 
 ### Beam latency
 
-Buildkite CUDA Ready runs `tests/e2e/test_beam_v1_performance.py`
+Buildkite CUDA Ready runs `tests/e2e/test_beam_v1_performance_gpu.py`
 once on the current checkout. This uses the pinned OneRec-1.7B revision,
 1,024 input tokens, beam width 128, three generated SID steps, batch sizes
 1/2/4, ten warmups and twenty measured calls per batch size. Prefix caching
@@ -119,7 +119,9 @@ the complete measurement from
 [build 129](https://buildkite.com/vllm/vllm-gr/builds/129).
 Each reference metric is the arithmetic mean of that metric across the four
 runs. In particular, reference p50 and p90 are averages of the per-run
-percentiles, rather than percentiles of pooled samples.
+percentiles, rather than percentiles of pooled samples. All four measurements
+were recorded on vLLM 0.30.0 with ModelRunner V1. The gate compares
+ModelRunner V2 runs against this calibration until a new calibration replaces it.
 
 | Batch size | Mean reference (ms) | p50 reference (ms) | p90 reference (ms) |
 | --- | ---: | ---: | ---: |
@@ -147,7 +149,7 @@ gate. Reference CV is the average within-run CV.
 
 After reviewing at least three complete measurements for the same hardware
 and workload, use `make_calibrated_baseline()` in
-`tests/e2e/test_beam_v1_performance.py` to generate an accepted calibration.
+`tests/e2e/test_beam_v1_performance_gpu.py` to generate an accepted calibration.
 Legacy schema 1 baselines remain supported with a +3% latency limit.
 All four recorded measurements pass the calibrated comparison. This is
 artifact re-evaluation, not a fresh GPU run or a claim that the original
@@ -159,7 +161,7 @@ OpenOneRec dataset and pinned model:
 
 ```bash
 V1_PERF_OUTPUT_DIR=v1_performance_results \
-  pytest --run-slow -sv tests/e2e/test_beam_v1_performance.py
+  pytest --run-slow -sv tests/e2e/test_beam_v1_performance_gpu.py
 ```
 
 The JSON stores timing samples, statistics, workload fingerprints, source
@@ -178,7 +180,7 @@ uses the same five tasks and fixed inputs and checks actual native
 ModelRunner V2 FULL replay for every batch of four.
 
 The L4 Ready lane passes `V1_RECALL_PREFILL_TOKEN_BUCKETS="12288 16384 22808"`
-to bound the v2 capture plan. The runtime also adds its short bucket and
+to bound the ModelRunner V2 capture plan. The runtime also adds its short bucket and
 clamps the requested sizes to each group's scheduler budget. The comparison
 checks the requested override and the calibrated input identities.
 
@@ -231,7 +233,7 @@ data on CUDA.
 
 ```bash
 V1_RECALL_OUTPUT_DIR=v1_recall_results \
-  pytest --run-slow -sv tests/e2e/test_beam_v1_recall.py
+  pytest --run-slow -sv tests/e2e/test_beam_v1_recall_gpu.py
 ```
 
 The pytest case prepares the pinned model and constraints, starts each task

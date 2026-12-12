@@ -150,8 +150,17 @@ integration's worker-decision default before that validation.
 ## ModelRunner selection
 
 The Python and CLI entry points use [CUDA ModelRunner V2](../design/module/model_runner_v2.md)
-on CUDA and the vendor ModelRunner V2 on Ascend with vLLM-Ascend 0.34.0rc1.
-Remove the legacy `VLLM_USE_V2_MODEL_RUNNER` override from launch scripts.
+on CUDA and ROCm, and the vendor ModelRunner V2 on Ascend with vLLM-Ascend
+0.34.0rc1. No runner needs to be selected. vLLM 0.34.0 has removed Model
+Runner V1 and retired `VLLM_USE_V2_MODEL_RUNNER`: remove the variable from
+launch scripts. vLLM rejects any value other than `1` when it validates the
+environment, and logs a warning for `1`, which is redundant.
+
+CUDA Beam defaults `compilation_config.inductor_compile_config.dynamic_scale_rblock`
+to `false` when the compilation backend is Inductor. This keeps the reduction
+order stable across independently compiled Beam engines. An explicit native
+setting takes precedence. Compile a fresh AOT artifact after changing the
+setting.
 
 ## Beam settings
 
@@ -191,7 +200,7 @@ or the [Ascend quickstart](../getting_started/quickstart.md#ascend).
 - `gr.beam_batch_sizes` selects the prompt counts eligible for one atomic
   multi-prompt HTTP completion. The default is `[1, 2, 4]`. Add `8` to enable
   the maximum size. Separate HTTP requests are not combined to fill a batch.
-  Both CUDA model runners use this list for Prefill and Decode graph capture.
+  CUDA ModelRunner V2 uses this list for Prefill and Decode graph capture.
   Ascend has separate Decode graph settings.
 - `max-num-seqs` must cover the number of prompts in the Beam batch. For
   example, two prompts at width 128 count as two requests for this check.
@@ -216,6 +225,23 @@ one. The logical Beam batch size is 1 through 8, subject to
 `max-num-active-seqs` when set. With `VLLM_ENABLE_STARTUP_PLAN=1`, Ascend GR
 keys its automatic KV budget by the effective Beam batch limit and the GR
 memory budget version. Changing that limit triggers new profiling.
+
+### xLLM fixed-width Beam decision
+
+On Ascend V2 with xLLM Decode, `gr.npu_xllm_beam_decision` defaults to
+`true`. Set it to `false` to use the standard V2 decision path for all
+shapes. Ascend V2 prefers xLLM operators for eligible steps. Intermediate
+Decode uses `beam_search_group` and `select_unshared_kv` for fixed widths
+that are multiples of 8 up to 128, with the same per-parent candidate count.
+The largest copy of the physical BF16 suffix bank must fit in the
+`select_unshared_kv` buffer for each K/V plane. Wider middle-step shapes use
+standard V2 pending device validation. The final Decode uses
+`beam_search_rec_final_select` for aligned result widths (multiples of 32)
+and candidate counts (multiples of 8) that fit its merge buffer. Prefill,
+dynamic schedules, and unsupported shapes use the standard decision path.
+
+xLLM groups intermediate results by parent. Exact score ties at the selection
+boundary can retain different candidates from the standard stable V2 ordering.
 
 ### Full-vocabulary generation
 

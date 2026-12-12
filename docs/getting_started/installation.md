@@ -8,11 +8,12 @@ and vendor runtime you will use.
 | Device | Guide |
 | --- | --- |
 | CUDA (NVIDIA GPU) | [CUDA installation](installation/gpu.md) |
+| AMD Instinct and Radeon GPU (ROCm) | [ROCm installation](installation/rocm.md) |
 | Ascend NPU | [Ascend NPU installation](installation/npu.md) |
 
 ## Runtime compatibility
 
-The built-in CUDA and Ascend platforms require **vLLM 0.34.0**. The
+The built-in CUDA, ROCm and Ascend platforms require **vLLM 0.34.0**. The
 runtime check compares the public package version and accepts a local build
 suffix. The CUDA install resolves the pinned vLLM package. The Ascend install
 uses vLLM and its companion packages from the vendor image.
